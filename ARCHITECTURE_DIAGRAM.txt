@@ -1,0 +1,163 @@
+CPU USAGE MONITORING SYSTEM - ARCHITECTURE DIAGRAM
+====================================================
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                    CPU MONITORING SYSTEM                            │
+│                  (Predictive Analytics Platform)                    │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                    ┌───────────────┼───────────────┐
+                    │               │               │
+                    ▼               ▼               ▼
+        ┌──────────────────┐ ┌──────────────┐ ┌──────────────┐
+        │   CPU Data      │ │   Machine    │ │   Alert      │
+        │   Collector     │ │   Learning   │ │   System     │
+        │                 │ │   Predictor  │ │              │
+        │  • psutil       │ │              │ │  • Threshold │
+        │  • Schedule     │ │  • Random    │ │    Monitoring│
+        │  • Real-time    │ │    Forest  │ │  • Multi-level│
+        │    Collection   │ │  • Features │ │    Alerts    │
+        │                 │ │  • Training │ │  • Notify    │
+        └────────┬────────┘ └──────┬───────┘ └──────┬───────┘
+                 │                 │                 │
+                 │                 │                 │
+                 └─────────────────┼─────────────────┘
+                                   │
+                                   ▼
+                        ┌──────────────────────┐
+                        │    Database Layer    │
+                        │                      │
+                        │  • SQLite/PostgreSQL │
+                        │  • Time-Series Data  │
+                        │  • CPU Readings      │
+                        │  • Predictions       │
+                        │  • Alerts            │
+                        └──────────┬───────────┘
+                                   │
+                                   │
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    ▼              ▼              ▼
+        ┌──────────────────┐ ┌──────────────┐ ┌──────────────┐
+        │   REST API       │ │   Web        │ │   Frontend   │
+        │   (Flask)        │ │   Dashboard  │ │   (HTML/JS)  │
+        │                  │ │              │ │              │
+        │  • /api/cpu/*    │ │  • Real-time │ │  • Chart.js  │
+        │  • /api/predict  │ │    Updates   │ │  • Responsive │
+        │  • /api/alerts   │ │  • Charts    │ │  • Interactive│
+        │  • /api/stats    │ │  • Stats     │ │              │
+        └──────────────────┘ └──────────────┘ └──────────────┘
+
+
+DATA FLOW DIAGRAM
+=================
+
+Collection Flow:
+    System CPU → psutil → CPUCollector → Database
+
+Prediction Flow:
+    Database (Historical) → ML Predictor → Feature Engineering →
+    Random Forest Model → Prediction → Database → Dashboard
+
+Alert Flow:
+    CPU Data / Predictions → Alert System → Threshold Check →
+    Alert Generation → Database → Dashboard / Notifications
+
+Dashboard Flow:
+    Browser → Flask API → Database → JSON Response →
+    JavaScript → Chart.js → Visualization
+
+
+COMPONENT INTERACTIONS
+=======================
+
+┌─────────────┐      ┌─────────────┐      ┌─────────────┐
+│  Collector  │─────▶│  Database   │◀────│  Predictor  │
+│  (Every 5s) │      │             │      │  (Every 60s)│
+└─────────────┘      └──────┬──────┘      └─────────────┘
+                            │
+                            │
+                    ┌───────┴───────┐
+                    │              │
+            ┌───────▼──────┐  ┌───▼────────┐
+            │ Alert System │  │ Web App    │
+            │ (Every 30s)  │  │ (Flask)    │
+            └──────────────┘  └────────────┘
+                    │              │
+                    └──────┬───────┘
+                           │
+                    ┌──────▼──────┐
+                    │  Dashboard  │
+                    │  (Browser)  │
+                    └─────────────┘
+
+
+ML MODEL ARCHITECTURE
+=====================
+
+Input Features (18 total):
+├── Time-based (4)
+│   ├── Hour of day
+│   ├── Day of week
+│   ├── Day of month
+│   └── Is weekend
+├── Lag Features (5)
+│   ├── CPU at t-1
+│   ├── CPU at t-2
+│   ├── CPU at t-3
+│   ├── CPU at t-5
+│   └── CPU at t-10
+└── Rolling Statistics (9)
+    ├── Mean (5, 10, 30 windows)
+    ├── Std Dev (5, 10, 30 windows)
+    └── Max (5, 10, 30 windows)
+
+Model: Random Forest Regressor
+├── 100 estimators
+├── Max depth: 10
+└── Output: Predicted CPU % (30 min ahead)
+
+
+ALERT THRESHOLDS
+================
+
+┌─────────────────────────────────────────┐
+│  CPU Usage Levels                       │
+├─────────────────────────────────────────┤
+│                                         │
+│  Normal:  < 70%                         │
+│  ═══════════════════════════════════    │
+│                                         │
+│  Warning: 70% - 89%                     │
+│  ═══════════════════════════════════    │
+│  • Alert Type 1                         │
+│  • Console notification                 │
+│                                         │
+│  Critical: ≥ 90%                        │
+│  ═══════════════════════════════════    │
+│  • Alert Type 2                         │
+│  • Console notification                 │
+│                                         │
+│  Prediction Alert: ≥ 80% predicted     │
+│  ═══════════════════════════════════    │
+│  • Proactive warning                    │
+│                                         │
+└─────────────────────────────────────────┘
+
+
+SYSTEM DEPLOYMENT
+=================
+
+Development:
+    python run_all.py
+
+Production (Recommended):
+    ├── Data Collector: systemd service
+    ├── ML Predictor: Scheduled job (cron)
+    ├── Alert System: systemd service
+    └── Web App: Gunicorn + Nginx
+
+Containerized:
+    ├── Docker containers for each component
+    └── Kubernetes orchestration
+

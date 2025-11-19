@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.db
+*.pkl
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+backend/cpu_monitoring.db
+backend/models/*.pkl
+output.log
+*.log
+
+# Keep models directory but ignore pkl files
+!backend/models/
+!backend/models/.gitkeep

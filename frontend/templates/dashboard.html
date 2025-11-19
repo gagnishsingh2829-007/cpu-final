@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Usage Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ CPU Usage Monitoring with Predictive Analytics</h1>
+            <p class="subtitle">Real-time monitoring and predictive analytics for CPU performance</p>
+            <div class="status-indicator">
+                <span class="status-dot" id="status-dot"></span>
+                <p class="last-update" id="last-update">Last update: --</p>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Current CPU</div>
+                <div class="stat-value" id="current-cpu">--</div>
+                <div class="stat-unit">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Predicted CPU</div>
+                <div class="stat-value" id="predicted-cpu">--</div>
+                <div class="stat-unit">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average (24h)</div>
+                <div class="stat-value" id="avg-cpu">--</div>
+                <div class="stat-unit">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="active-alerts">0</div>
+                <div class="stat-unit">alerts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Anomalies (24h)</div>
+                <div class="stat-value" id="anomalies-count">0</div>
+                <div class="stat-unit">detected</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- CPU Usage Chart -->
+            <div class="chart-container">
+                <h2>CPU Usage Over Time</h2>
+                <canvas id="cpuChart"></canvas>
+            </div>
+
+            <!-- Prediction Chart -->
+            <div class="chart-container">
+                <h2>CPU Predictions</h2>
+                <canvas id="predictionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="alerts-section">
+            <h2>Active Alerts</h2>
+            <div id="alerts-list" class="alerts-list">
+                <p class="no-alerts">No active alerts</p>
+            </div>
+        </div>
+
+        <!-- Anomalies Section -->
+        <div class="anomalies-section">
+            <h2>🔍 Detected Anomalies (Last 24h)</h2>
+            <div id="anomalies-list" class="anomalies-list">
+                <p class="no-anomalies">No anomalies detected</p>
+            </div>
+        </div>
+
+        <!-- High Load Processes Section -->
+        <div class="processes-section">
+            <h2>⚠️ High CPU Load Applications</h2>
+            <p class="section-description">Applications consistently using high CPU with recommended remedies</p>
+            <div id="high-load-processes" class="processes-list">
+                <p class="no-processes">No high-load processes detected</p>
+            </div>
+        </div>
+
+        <!-- Per-Core Utilization Section -->
+        <div class="cores-section">
+            <h2>⚙️ Per-Core CPU Utilization</h2>
+            <p class="section-description">Real-time CPU usage for each core</p>
+            <div class="chart-container">
+                <canvas id="coresChart"></canvas>
+            </div>
+            <div id="cores-grid" class="cores-grid">
+                <!-- Core cards will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Per-Thread Monitoring Section -->
+        <div class="threads-section">
+            <h2>🧵 Top CPU-Consuming Threads</h2>
+            <p class="section-description">Threads with highest CPU usage across all processes</p>
+            <div id="top-threads" class="threads-list">
+                <p class="no-threads">No thread data available</p>
+            </div>
+        </div>
+
+        <!-- RAM & GPU Integration Section -->
+        <div class="resources-section">
+            <h2>💾 RAM & GPU Usage</h2>
+            <div class="resources-grid">
+                <!-- RAM Section -->
+                <div class="resource-card">
+                    <h3>📊 Memory (RAM)</h3>
+                    <div class="resource-stats">
+                        <div class="resource-stat">
+                            <span class="resource-label">Used:</span>
+                            <span class="resource-value" id="memory-used">--</span>
+                        </div>
+                        <div class="resource-stat">
+                            <span class="resource-label">Available:</span>
+                            <span class="resource-value" id="memory-available">--</span>
+                        </div>
+                        <div class="resource-stat">
+                            <span class="resource-label">Total:</span>
+                            <span class="resource-value" id="memory-total">--</span>
+                        </div>
+                        <div class="resource-stat">
+                            <span class="resource-label">Usage:</span>
+                            <span class="resource-value" id="memory-percent">--</span>
+                        </div>
+                    </div>
+                    <div class="chart-container-small">
+                        <canvas id="memoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- GPU Section -->
+                <div class="resource-card">
+                    <h3>🎮 GPU Usage</h3>
+                    <div id="gpu-container">
+                        <p class="no-gpu">GPU monitoring not available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="info-section">
+            <h2>System Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">CPU Cores:</span>
+                    <span class="info-value" id="cpu-count">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Min (24h):</span>
+                    <span class="info-value" id="min-cpu">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Max (24h):</span>
+                    <span class="info-value" id="max-cpu">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Samples:</span>
+                    <span class="info-value" id="samples">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
+
